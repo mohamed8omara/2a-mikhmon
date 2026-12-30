@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>2A · الدخول على الشبكة</title>
+<style>
+*{ -webkit-box-sizing:border-box; box-sizing:border-box; }
+html,body{ margin:0; padding:0; background:#F4F1EB; color:#101720;
+  font-family:"Plex Sans Arabic","Noto Naskh Arabic","Droid Arabic Naskh",Tahoma,Arial,sans-serif; }
+.wrap{ max-width:380px; margin:0 auto; padding:26px 18px 30px; }
+.brand{ width:52px; height:52px; line-height:52px; text-align:center; border-radius:12px;
+  background:#101720; color:#fff; font-size:19px; font-weight:bold; letter-spacing:.5px; }
+.brand i{ color:#F0482B; font-style:normal; }
+h1{ font-size:21px; margin:16px 0 4px; line-height:1.35; font-weight:bold; }
+.sub{ color:#7E8A96; font-size:13px; margin:0 0 18px; line-height:1.6; }
+.tabs{ margin:0 0 14px; border-bottom:1px solid #E4DED3; }
+.tab{ display:inline-block; padding:9px 2px; margin:0 0 0 18px; font-size:13.5px; color:#7E8A96; cursor:pointer; }
+.tab.on{ color:#101720; font-weight:bold; border-bottom:2px solid #F0482B; }
+.card{ background:#fff; border:1px solid #E4DED3; border-radius:14px; padding:14px; }
+label{ display:block; font-size:12px; color:#4B5866; margin:0 0 6px; }
+input.inp{ display:block; width:100%; height:46px; padding:0 12px; font-size:15px; color:#101720;
+  background:#FBF9F5; border:1px solid #E4DED3; border-radius:10px; outline:none; -webkit-appearance:none; }
+input.inp:focus{ border-color:#F0482B; background:#fff; }
+input.mono{ font-family:"Plex Mono",Menlo,Consolas,monospace; letter-spacing:2px; text-align:center; font-size:17px; }
+.gap{ height:10px; }
+.btn{ display:block; width:100%; height:48px; margin:14px 0 0; border:0; border-radius:12px;
+  background:#F0482B; color:#fff; font-size:15px; font-weight:bold; font-family:inherit; cursor:pointer; }
+.btn:active{ background:#C73A20; }
+.err{ display:none; margin:12px 0 0; padding:10px 12px; border-radius:10px; font-size:12.5px;
+  background:#FDF1F0; color:#B3251C; border:1px solid #F3D3D0; line-height:1.5; }
+.note{ margin:14px 0 0; font-size:11.5px; color:#7E8A96; line-height:1.6; }
+.foot{ margin:18px 0 0; padding-top:14px; border-top:1px solid #E4DED3; font-size:12px; color:#7E8A96; }
+.foot a{ color:#101720; text-decoration:none; border-bottom:1px solid #F0482B; padding-bottom:1px; }
+.lang{ float:left; color:#4B5866; cursor:pointer; font-size:12px; }
+.preview{ background:#FCE7E2; color:#C73A20; font-size:11px; padding:6px 10px; border-radius:8px; margin:0 0 14px; display:none; }
+</style>
+{{OVERRIDES}}
+</head>
+<body>
+<div class="wrap">
+  <div class="preview" id="pv">معاينة داخل التطبيق · الأرقام هنا تجريبية</div>
+  <div class="brand">{{LOGO}}</div>
+  <h1 id="t1">ادخل على الشبكة</h1>
+  <p class="sub" id="t2">اكتب كود الكارت اللي اشتريته، أو بيانات حسابك.</p>
+
+  <div class="tabs">
+    <span class="tab on" id="tabA">كود الكارت</span>
+    <span class="tab" id="tabB">اسم وكلمة سر</span>
+  </div>
+
+  <form id="f" method="post" action="$(link-login-only)" onsubmit="return doLogin();">
+    <input type="hidden" name="dst" value="$(link-orig)">
+    <input type="hidden" name="popup" value="true">
+    <input type="hidden" name="username" id="hUser">
+    <input type="hidden" name="password" id="hPass">
+
+    <div class="card" id="boxA">
+      <label id="l1">كود الكارت</label>
+      <input class="inp mono" id="code" type="text" autocomplete="off" autocorrect="off"
+             autocapitalize="characters" spellcheck="false" placeholder="7K4M9QP2">
+      <div class="note" id="n1">الكود موجود على الكارت أو الإيصال. ٨ حروف، من غير مسافات.</div>
+    </div>
+
+    <div class="card" id="boxB" style="display:none">
+      <label id="l2">اسم المستخدم</label>
+      <input class="inp" id="user" type="text" autocomplete="off" autocorrect="off" spellcheck="false">
+      <div class="gap"></div>
+      <label id="l3">كلمة السر</label>
+      <input class="inp" id="pass" type="password">
+    </div>
+
+    <button class="btn" type="submit" id="go">دخول</button>
+  </form>
+
+  <div class="err" id="err"></div>
+
+  <div class="foot">
+    <span class="lang" id="lang">English</span>
+    <a href="$(link-status)" id="st">المتبقي من باقتي</a>
+  </div>
+</div>
+
+<script>
+var chapId = '$(chap-id)';
+var chapChallenge = '$(chap-challenge)';
+var plainPass = '$(plain-passwd)';
+var errMsg = '$(error)';
+</script>
+<script><!--MD5--></script>
+<script>
+var CFG = {{CFG}};
+var T = { ar: {}, en: {} };
+function buildT() {
+  T.ar = { t1:CFG.titleAr, t2:CFG.subAr, tabA:'كود الكارت', tabB:'اسم وكلمة سر',
+           l1:'كود الكارت', l2:'اسم المستخدم', l3:'كلمة السر', go:CFG.goAr, st:CFG.statusAr,
+           lang:'English', n1:'الكود موجود على الكارت أو الإيصال. ٨ حروف، من غير مسافات.',
+           e1:'اكتب كود الكارت', e2:'اكتب اسم المستخدم وكلمة السر',
+           pv:'معاينة داخل التطبيق · الأرقام هنا تجريبية' };
+  T.en = { t1:CFG.titleEn, t2:CFG.subEn, tabA:'Card code', tabB:'Username & password',
+           l1:'Card code', l2:'Username', l3:'Password', go:CFG.goEn, st:CFG.statusEn,
+           lang:'العربية', n1:'The code is printed on the card or the receipt. 8 characters, no spaces.',
+           e1:'Enter the card code', e2:'Enter your username and password',
+           pv:'Preview inside the app · sample numbers' };
+}
+var lang = 'ar';
+var mode = 'code';
+
+function el(id) { return document.getElementById(id); }
+function setText(id, v) { var e = el(id); if (e) { e.innerHTML = v; } }
+function attr(name) {
+  var e = document.querySelector ? document.querySelector('[data-' + name + ']') : null;
+  return e ? e.getAttribute('data-' + name) : '';
+}
+function isReal(v) { return v && v.indexOf('$(') === -1 && v.indexOf('{{') === -1; }
+
+function applyLang() {
+  var t = T[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+  setText('t1', t.t1); setText('t2', t.t2); setText('tabA', t.tabA); setText('tabB', t.tabB);
+  setText('l1', t.l1); setText('l2', t.l2); setText('l3', t.l3); setText('go', t.go);
+  setText('st', t.st); setText('lang', t.lang); setText('n1', t.n1); setText('pv', t.pv);
+  el('code').placeholder = (lang === 'ar') ? '7K4M9QP2' : '7K4M9QP2';
+  try { localStorage.setItem('hs_lang', lang); } catch (e) {}
+}
+
+function setMode(m) {
+  mode = m;
+  el('boxA').style.display = (m === 'code') ? 'block' : 'none';
+  el('boxB').style.display = (m === 'user') ? 'block' : 'none';
+  el('tabA').className = (m === 'code') ? 'tab on' : 'tab';
+  el('tabB').className = (m === 'user') ? 'tab on' : 'tab';
+}
+
+function showErr(msg) {
+  var e = el('err');
+  e.innerHTML = msg;
+  e.style.display = 'block';
+}
+
+function doLogin() {
+  var u, p;
+  if (mode === 'code') {
+    var c = el('code').value.replace(/\s+/g, '').toUpperCase();
+    if (!c) { showErr(T[lang].e1); return false; }
+    u = c; p = c;
+  } else {
+    u = el('user').value.replace(/^\s+|\s+$/g, '');
+    p = el('pass').value;
+    if (!u || !p) { showErr(T[lang].e2); return false; }
+  }
+  el('hUser').value = u;
+  if (isReal(plainPass) && plainPass === 'yes') {
+    el('hPass').value = p;
+  } else if (isReal(chapId)) {
+    el('hPass').value = hexMD5(chapId + p + chapChallenge);
+  } else {
+    el('hPass').value = p;
+  }
+  return true;
+}
+
+function init() {
+  try { var s = localStorage.getItem('hs_lang'); if (s) lang = s; } catch (e) {}
+  el('tabA').onclick = function () { if (CFG.modes.indexOf('code') > -1) { setMode('code'); } };
+  el('tabB').onclick = function () { if (CFG.modes.indexOf('user') > -1) { setMode('user'); } };
+  el('lang').onclick = function () { lang = (lang === 'ar') ? 'en' : 'ar'; applyLang(); };
+  buildT();
+  applyLang();
+  if (CFG.modes.length < 2) { el('tabA').style.display = 'none'; el('tabB').style.display = 'none'; }
+  if (!CFG.status) { el('st').style.display = 'none'; }
+  setMode(CFG.modes[0]);
+  if (isReal(errMsg)) { showErr(errMsg); }
+  if (location.protocol === 'file:') { el('pv').style.display = 'block'; }
+}
+init();
+</script>
+</body>
+</html>

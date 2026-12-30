@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="paper">#F4F1EB</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface2">#FBF9F5</color>
+    <color name="ink">#101720</color>
+    <color name="ink2">#4B5866</color>
+    <color name="ink3">#7E8A96</color>
+    <color name="line">#E4DED3</color>
+    <color name="line2">#D2CABC</color>
+    <color name="signal">#F0482B</color>
+    <color name="signal2">#C73A20</color>
+    <color name="signal_soft">#FCE7E2</color>
+    <color name="ok">#0C7A56</color>
+    <color name="ok_soft">#DEF1E9</color>
+    <color name="ok_line">#C7E7D9</color>
+    <color name="ok_text">#0A5C41</color>
+    <color name="ok_text2">#2C7A5F</color>
+    <color name="warn">#9A5B08</color>
+    <color name="danger">#B3251C</color>
+    <color name="danger_soft">#FDF1F0</color>
+    <color name="seg_bg">#EDE8DE</color>
+    <color name="track">#EDE8DE</color>
+    <color name="hero_top">#1B242E</color>
+    <color name="hero_bottom">#0A0F14</color>
+    <color name="hero_text">#F5F2EC</color>
+    <color name="delta_bg">#1E3A31</color>
+    <color name="delta_text">#6FE3B4</color>
+    <color name="nav_bg">#F7FFFFFF</color>
+</resources>

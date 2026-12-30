@@ -1,0 +1,60 @@
+package com.a2.mikhmon.ui
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.RectF
+import android.util.AttributeSet
+import android.view.View
+import com.a2.mikhmon.data.CardStyle
+import com.a2.mikhmon.data.Pkg
+
+/** One card drawn at screen size, used by the design screen. */
+class CardPreview(context: Context, attrs: AttributeSet?) : View(context, attrs) {
+
+    private val sheet = VoucherSheet(context)
+
+    var style: CardStyle = CardStyle()
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    var pkg: Pkg = Pkg("preview", "hs-preview", "1 جيجا / 3 ساعات", 1_000_000_000L, "3h", 10)
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    var code: String = "Y4CVWREY"
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    var network: String = "شبكة 2A"
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val w = MeasureSpec.getSize(widthMeasureSpec)
+        setMeasuredDimension(w, (w * (CARD_H / CARD_W)).toInt())
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        // Draw in the same units as the A4 sheet so the preview matches print.
+        val scale = width / CARD_W
+        canvas.save()
+        canvas.scale(scale, scale)
+        val rect = RectF(0f, 0f, CARD_W, height / scale)
+        sheet.drawCard(canvas, rect, code, pkg, network, style, 1)
+        canvas.restore()
+    }
+
+    private companion object {
+        const val CARD_W = 266.5f
+        const val CARD_H = 190f
+    }
+}

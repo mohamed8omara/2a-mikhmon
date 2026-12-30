@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layoutDirection="rtl" android:orientation="vertical" android:padding="20dp">
+
+    <TextView android:id="@+id/d_code" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="@color/ink" android:textSize="22sp" android:letterSpacing="0.06"
+        android:fontFamily="@font/plex_mono_semibold" />
+    <TextView android:id="@+id/d_meta" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:textColor="@color/ink3" android:textSize="12.5sp"
+        android:fontFamily="@font/plex_sans_medium" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:background="@drawable/bg_tile" android:orientation="vertical" android:padding="12dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/used" android:textColor="@color/ink3" android:textSize="11.5sp"
+                android:fontFamily="@font/plex_sans_semibold" />
+            <TextView android:id="@+id/d_used" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="3dp" android:textColor="@color/ink" android:textSize="15sp"
+                android:fontFamily="@font/plex_mono_semibold" />
+        </LinearLayout>
+        <Space android:layout_width="10dp" android:layout_height="1dp" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:background="@drawable/bg_tile" android:orientation="vertical" android:padding="12dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/remaining" android:textColor="@color/ink3" android:textSize="11.5sp"
+                android:fontFamily="@font/plex_sans_semibold" />
+            <TextView android:id="@+id/d_left" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="3dp" android:textColor="@color/ink" android:textSize="15sp"
+                android:fontFamily="@font/plex_mono_semibold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" android:text="@string/customer" android:textColor="@color/ink2"
+        android:textSize="12.5sp" android:fontFamily="@font/plex_sans_semibold" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="7dp"
+        android:background="@drawable/bg_control" android:gravity="center_vertical" android:orientation="horizontal"
+        android:paddingStart="12dp" android:paddingEnd="12dp">
+        <EditText android:id="@+id/d_name" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:background="@null" android:hint="@string/customer_name" android:inputType="textPersonName"
+            android:maxLines="1" android:textColor="@color/ink" android:textColorHint="@color/ink3"
+            android:textSize="14sp" android:fontFamily="@font/plex_sans_medium" android:importantForAutofill="no" />
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="8dp"
+        android:background="@drawable/bg_control" android:gravity="center_vertical" android:orientation="horizontal"
+        android:paddingStart="12dp" android:paddingEnd="12dp">
+        <EditText android:id="@+id/d_phone" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:background="@null" android:hint="@string/customer_phone" android:inputType="phone"
+            android:maxLines="1" android:textColor="@color/ink" android:textColorHint="@color/ink3"
+            android:textSize="14sp" android:fontFamily="@font/plex_sans_medium" android:importantForAutofill="no" />
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="14dp"
+        android:orientation="horizontal">
+        <TextView android:id="@+id/d_extend" android:layout_width="0dp" android:layout_height="match_parent"
+            android:layout_weight="1" android:background="@drawable/bg_btn_ghost" android:gravity="center"
+            android:text="@string/extend" android:textColor="@color/ink" android:textSize="13sp"
+            android:fontFamily="@font/plex_sans_semibold" />
+        <Space android:layout_width="10dp" android:layout_height="1dp" />
+        <TextView android:id="@+id/d_toggle" android:layout_width="0dp" android:layout_height="match_parent"
+            android:layout_weight="1" android:background="@drawable/bg_btn_ghost" android:gravity="center"
+            android:textColor="@color/ink" android:textSize="13sp" android:fontFamily="@font/plex_sans_semibold" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/d_delete" android:layout_width="match_parent" android:layout_height="44dp"
+        android:layout_marginTop="8dp" android:gravity="center" android:text="@string/delete"
+        android:textColor="@color/danger" android:textSize="13sp" android:fontFamily="@font/plex_sans_semibold" />
+</LinearLayout>

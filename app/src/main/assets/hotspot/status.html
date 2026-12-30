@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>2A · المتبقي من باقتك</title>
+<style>
+*{ -webkit-box-sizing:border-box; box-sizing:border-box; }
+html,body{ margin:0; padding:0; background:#F4F1EB; color:#101720;
+  font-family:"Plex Sans Arabic","Noto Naskh Arabic","Droid Arabic Naskh",Tahoma,Arial,sans-serif; }
+.wrap{ max-width:380px; margin:0 auto; padding:24px 18px 30px; }
+.head{ font-size:12px; color:#7E8A96; }
+.who{ font-size:15px; font-weight:bold; margin:2px 0 16px; }
+.hero{ background:#101720; border-radius:16px; padding:18px 16px; color:#fff; }
+.hero .lbl{ font-size:12px; color:#B9C2CC; }
+.hero .big{ font-size:34px; font-weight:bold; font-family:"Plex Mono",Menlo,Consolas,monospace; margin:6px 0 0; }
+.hero .big span{ font-size:15px; font-weight:normal; margin-right:6px; }
+.hero .sub{ font-size:12px; color:#B9C2CC; margin:6px 0 0; }
+.rows{ background:#fff; border:1px solid #E4DED3; border-radius:14px; margin:12px 0 0; padding:0 14px; }
+.row{ padding:13px 0; border-bottom:1px solid #EFEAE1; font-size:13.5px; }
+.row:last-child{ border-bottom:0; }
+.row b{ float:left; font-family:"Plex Mono",Menlo,Consolas,monospace; font-weight:bold; font-size:13px; }
+.bar{ height:6px; background:#EDE8DE; border-radius:3px; margin:12px 0 0; }
+.bar i{ display:block; height:6px; background:#F0482B; border-radius:3px; width:0; }
+.btn{ display:block; width:100%; height:46px; line-height:46px; text-align:center; margin:16px 0 0;
+  border-radius:12px; background:#fff; color:#B3251C; border:1px solid #F3D3D0; font-size:14px;
+  font-weight:bold; text-decoration:none; }
+.note{ margin:14px 0 0; font-size:11.5px; color:#7E8A96; line-height:1.6; }
+.warn{ margin:12px 0 0; padding:12px 14px; border-radius:12px; background:#FCE7E2; color:#C73A20;
+  font-size:12.5px; line-height:1.6; font-weight:bold; }
+.btn.renew{ background:#F0482B; color:#fff; border:0; }
+.preview{ background:#FCE7E2; color:#C73A20; font-size:11px; padding:6px 10px; border-radius:8px; margin:0 0 14px; display:none; }
+</style>
+</head>
+<body>
+<div class="wrap" id="root"
+     data-user="$(username)" data-up="$(bytes-in-nice)" data-down="$(bytes-out-nice)"
+     data-remain="$(remain-bytes-total)" data-left="$(session-time-left)"
+     data-leftsecs="$(session-time-left-secs)" data-refresh="$(refresh-timeout-secs)"
+     data-uptime="$(uptime)">
+  <div class="preview" id="pv">معاينة داخل التطبيق · الأرقام هنا تجريبية</div>
+  <div class="head" id="h1">متصل الآن</div>
+  <div class="who" id="who">—</div>
+
+  <div class="hero">
+    <div class="lbl" id="l1">فاضل من باقتك</div>
+    <div class="big" id="remain">—</div>
+    <div class="sub" id="left">—</div>
+  </div>
+
+  <div class="rows">
+    <div class="row"><span id="l2">وقت متصل</span><b id="up">—</b></div>
+    <div class="row"><span id="l3">نزّلت</span><b id="down">—</b></div>
+    <div class="row"><span id="l4">رفعت</span><b id="upl">—</b></div>
+  </div>
+
+  <div class="warn" id="warn" style="display:none">—</div>
+  <a class="btn renew" href="#" id="renew" style="display:none">جدد باقتك</a>
+  <a class="btn" href="$(link-logout)" id="out">خروج</a>
+  <div class="note" id="n1">الصفحة بتتحدّث لوحدها. لو الباقة خلصت، الشبكة بتقفل تلقائي.</div>
+</div>
+<script>var CFG = {{CFG}};</script>
+<script>
+var T = {
+  ar:{ h1:'متصل الآن', l1:'فاضل من باقتك', l2:'وقت متصل', l3:'نزّلت', l4:'رفعت', out:'خروج',
+       n1:'الصفحة بتتحدّث لوحدها. لو الباقة خلصت، الشبكة بتقفل تلقائي.',
+       noLimit:'بدون حد', unlimited:'مفتوح', left:'فاضل وقت: ', used:'استخدمت', pv:'معاينة داخل التطبيق · الأرقام هنا تجريبية' },
+  en:{ h1:'You are connected', l1:'Left on your plan', l2:'Connected for', l3:'Downloaded', l4:'Uploaded', out:'Log out',
+       n1:'This page refreshes by itself. When the plan runs out, the network closes the session.',
+       noLimit:'No limit', unlimited:'Open', left:'Time left: ', used:'Used', pv:'Preview inside the app · sample numbers' }
+};
+var lang = 'ar';
+function el(id){ return document.getElementById(id); }
+function real(v){ return v && v.indexOf('$(') === -1 && v !== '---' && v !== ''; }
+function fmtBytes(n){
+  if (isNaN(n) || n < 0) return null;
+  var u = ['بايت','كيلو','ميجا','جيجا','تيرا'], i = 0;
+  while (n >= 1024 && i < u.length - 1) { n = n / 1024; i++; }
+  return (n >= 100 ? Math.round(n) : Math.round(n * 10) / 10) + ' ' + u[i];
+}
+function apply(){
+  var t = T[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+  el('h1').innerHTML = t.h1; el('l1').innerHTML = t.l1; el('l2').innerHTML = t.l2;
+  el('l3').innerHTML = t.l3; el('l4').innerHTML = t.l4; el('out').innerHTML = t.out;
+  el('n1').innerHTML = t.n1; el('pv').innerHTML = t.pv;
+}
+function run(){
+  var r = el('root');
+  var preview = location.protocol === 'file:';
+  if (preview) { el('pv').style.display = 'block'; }
+  var user = preview ? '7K4M9QP2' : r.getAttribute('data-user');
+  el('who').innerHTML = user ? user : '';
+  var remain = preview ? '398458880' : r.getAttribute('data-remain');
+  var leftSecs = preview ? '5400' : r.getAttribute('data-leftsecs');
+  var leftTxt = preview ? '1h30m' : r.getAttribute('data-left');
+  var uptime = preview ? '41m' : r.getAttribute('data-uptime');
+  var upNice = preview ? '65011712' : r.getAttribute('data-up');
+  var downNice = preview ? '650117120' : r.getAttribute('data-down');
+
+  var t = T[lang];
+  var remainNum = parseInt(remain, 10);
+  if (!isNaN(remainNum) && real(remain)) {
+    var f = fmtBytes(remainNum);
+    el('remain').innerHTML = f || t.noLimit;
+  } else {
+    el('remain').innerHTML = t.noLimit;
+  }
+
+  var ls = parseInt(leftSecs, 10);
+  if (!isNaN(ls) && ls > 0) {
+    var mins = Math.floor(ls / 60);
+    el('left').innerHTML = t.left + (mins >= 60 ? (Math.floor(mins / 60) + ' س ' + (mins % 60) + ' د') : (mins + ' دقيقة'));
+  } else if (real(leftTxt)) {
+    el('left').innerHTML = t.left + leftTxt;
+  } else {
+    el('left').innerHTML = t.unlimited;
+  }
+
+  el('up').innerHTML = real(uptime) ? uptime : '—';
+  el('down').innerHTML = fmtBytes(parseInt(downNice, 10)) || '—';
+  el('upl').innerHTML = fmtBytes(parseInt(upNice, 10)) || '—';
+
+  var lowMb = (CFG && CFG.lowMb) ? CFG.lowMb : 100;
+  if (!isNaN(remainNum) && real(remain) && remainNum < lowMb * 1024 * 1024) {
+    el('warn').innerHTML = (lang === 'ar' ? 'باقتك قرّبت تخلص · فاضل ' : 'Your plan is almost done · ') + (fmtBytes(remainNum) || '');
+    el('warn').style.display = 'block';
+  }
+  var wa = (CFG && CFG.whatsapp) ? String(CFG.whatsapp).replace(/[^0-9]/g, '') : '';
+  if (wa) {
+    var msg = (lang === 'ar')
+      ? 'عايز أجدد باقتي. كود الكارت: ' + (user || '') + '. فاضل ' + (fmtBytes(remainNum) || '')
+      : 'I would like to renew my plan. Card code: ' + (user || '') + '. Left: ' + (fmtBytes(remainNum) || '');
+    el('renew').href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(msg);
+    el('renew').innerHTML = (lang === 'ar') ? 'جدد باقتك على واتساب' : 'Renew on WhatsApp';
+    el('renew').style.display = 'block';
+  }
+
+  var rf = preview ? '60' : r.getAttribute('data-refresh');
+  var secs = parseInt(rf, 10);
+  if (!preview && !isNaN(secs) && secs > 0) {
+    setTimeout(function () { location.href = location.pathname; }, secs * 1000);
+  }
+  try { var s = localStorage.getItem('hs_lang'); if (s) lang = s; } catch (e) {}
+  apply();
+  el('l1').onclick = function () { lang = (lang === 'ar') ? 'en' : 'ar'; apply(); };
+}
+run();
+</script>
+</body>
+</html>

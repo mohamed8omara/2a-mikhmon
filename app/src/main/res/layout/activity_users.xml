@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:layoutDirection="rtl" android:background="@color/paper" android:orientation="vertical">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="6dp">
+
+        <FrameLayout android:id="@+id/btn_back" android:layout_width="40dp" android:layout_height="40dp"
+            android:background="@drawable/bg_iconbtn" android:clickable="true" android:focusable="true">
+            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_gravity="center"
+                android:src="@drawable/ic_arrow_l" app:tint="@color/ink2" />
+        </FrameLayout>
+
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:layout_marginStart="12dp" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/users_title" android:textColor="@color/ink" android:textSize="16sp"
+                android:fontFamily="@font/plex_sans_semibold" />
+            <TextView android:id="@+id/tv_sub" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="1dp" android:textColor="@color/ink3" android:textSize="12.5sp"
+                android:fontFamily="@font/plex_sans_medium" />
+        </LinearLayout>
+
+        <TextView android:id="@+id/pill_demo" android:layout_width="wrap_content" android:layout_height="26dp"
+            android:background="@drawable/bg_pill_signal" android:gravity="center" android:paddingStart="10dp"
+            android:paddingEnd="10dp" android:text="@string/demo_badge" android:textColor="@color/signal2"
+            android:textSize="11.5sp" android:fontFamily="@font/plex_sans_semibold" android:visibility="gone" />
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="54dp"
+        android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:layout_marginTop="14dp"
+        android:background="@drawable/bg_control" android:gravity="center_vertical" android:orientation="horizontal"
+        android:paddingStart="14dp" android:paddingEnd="14dp">
+        <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_search"
+            app:tint="@color/ink3" />
+        <EditText android:id="@+id/et_search" android:layout_width="0dp" android:layout_height="match_parent"
+            android:layout_weight="1" android:layout_marginStart="10dp" android:background="@null"
+            android:hint="@string/search_hint" android:inputType="text" android:maxLines="1"
+            android:textColor="@color/ink" android:textColorHint="@color/ink3" android:textSize="14.5sp"
+            android:fontFamily="@font/plex_sans_medium" android:importantForAutofill="no" />
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:layout_marginTop="10dp"
+        android:orientation="horizontal">
+
+        <TextView android:id="@+id/chip_all" style="@style/FilterChip" android:text="@string/filter_all" />
+        <TextView android:id="@+id/chip_active" style="@style/FilterChip" android:text="@string/filter_active" />
+        <TextView android:id="@+id/chip_new" style="@style/FilterChip" android:text="@string/filter_new" />
+        <TextView android:id="@+id/chip_disabled" style="@style/FilterChip" android:text="@string/filter_disabled" />
+    </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/list"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:layout_marginTop="10dp"
+        android:layout_marginBottom="16dp" android:background="@drawable/bg_card"
+        android:clipToPadding="false" android:paddingStart="14dp" android:paddingEnd="14dp"
+        android:paddingTop="2dp" android:paddingBottom="2dp" />
+</LinearLayout>

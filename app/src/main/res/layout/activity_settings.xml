@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:layoutDirection="rtl" android:background="@color/paper" android:fillViewport="true">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingStart="20dp" android:paddingEnd="20dp"
+        android:paddingTop="6dp" android:paddingBottom="20dp">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical">
+
+            <FrameLayout android:id="@+id/btn_back" android:layout_width="40dp" android:layout_height="40dp"
+                android:background="@drawable/bg_iconbtn" android:clickable="true" android:focusable="true">
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:layout_gravity="center"
+                    android:src="@drawable/ic_arrow_l" app:tint="@color/ink2" />
+            </FrameLayout>
+
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginStart="12dp" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/settings" android:textColor="@color/ink" android:textSize="16sp"
+                    android:fontFamily="@font/plex_sans_semibold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp" android:text="الشبكة والكروت والعرض"
+                    android:textColor="@color/ink3" android:textSize="12sp"
+                    android:fontFamily="@font/plex_sans_medium" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:text="الشبكة" android:textColor="@color/ink2"
+            android:textSize="12.5sp" android:fontFamily="@font/plex_sans_semibold" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:background="@drawable/bg_card" android:orientation="vertical"
+            android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="4dp" android:paddingBottom="4dp">
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="60dp"
+                android:orientation="horizontal" android:gravity="center_vertical">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="اسم الشبكة" android:textColor="@color/ink" android:textSize="14.5sp"
+                    android:fontFamily="@font/plex_sans_medium" />
+                <EditText android:id="@+id/et_network" android:layout_width="170dp" android:layout_height="42dp"
+                    android:background="@drawable/bg_code" android:gravity="center" android:hint="شبكة 2A"
+                    android:inputType="text" android:maxLines="1" android:paddingStart="8dp" android:paddingEnd="8dp"
+                    android:textColor="@color/ink" android:textColorHint="@color/ink3" android:textSize="13sp"
+                    android:fontFamily="@font/plex_sans_semibold" android:importantForAutofill="no" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/line" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="60dp"
+                android:orientation="horizontal" android:gravity="center_vertical">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="سعة المكان (جهاز)" android:textColor="@color/ink" android:textSize="14.5sp"
+                    android:fontFamily="@font/plex_sans_medium" />
+                <EditText android:id="@+id/et_capacity" android:layout_width="90dp" android:layout_height="42dp"
+                    android:background="@drawable/bg_code" android:gravity="center" android:inputType="number"
+                    android:maxLength="3" android:maxLines="1" android:textColor="@color/ink"
+                    android:textColorHint="@color/ink3" android:textSize="13sp"
+                    android:fontFamily="@font/plex_mono_semibold" android:importantForAutofill="no" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/line" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="60dp"
+                android:orientation="horizontal" android:gravity="center_vertical">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="البادئة الافتراضية" android:textColor="@color/ink" android:textSize="14.5sp"
+                    android:fontFamily="@font/plex_sans_medium" />
+                <EditText android:id="@+id/et_prefix" android:layout_width="110dp" android:layout_height="42dp"
+                    android:background="@drawable/bg_code" android:gravity="center" android:hint="بدون"
+                    android:inputType="textCapCharacters" android:maxLength="4" android:maxLines="1"
+                    android:paddingStart="8dp" android:paddingEnd="8dp" android:textColor="@color/ink"
+                    android:textColorHint="@color/ink3" android:textSize="13sp"
+                    android:fontFamily="@font/plex_mono_semibold" android:importantForAutofill="no" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:text="العرض والطباعة" android:textColor="@color/ink2"
+            android:textSize="12.5sp" android:fontFamily="@font/plex_sans_semibold" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:background="@drawable/bg_card" android:orientation="vertical"
+            android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="4dp" android:paddingBottom="4dp">
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="60dp"
+                android:orientation="horizontal" android:gravity="center_vertical">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="إخفاء الأسعار" android:textColor="@color/ink" android:textSize="14.5sp"
+                        android:fontFamily="@font/plex_sans_medium" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp" android:text="الكارت يتطبع من غير السعر"
+                        android:textColor="@color/ink3" android:textSize="11.5sp"
+                        android:fontFamily="@font/plex_sans_regular" />
+                </LinearLayout>
+                <androidx.appcompat.widget.SwitchCompat android:id="@+id/sw_hide_prices"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:text="الأمان" android:textColor="@color/ink2"
+            android:textSize="12.5sp" android:fontFamily="@font/plex_sans_semibold" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:background="@drawable/bg_card" android:orientation="vertical"
+            android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="4dp" android:paddingBottom="4dp">
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/line" />
+
+            <LinearLayout android:id="@+id/row_update" android:layout_width="match_parent"
+                android:layout_height="60dp" android:orientation="horizontal" android:gravity="center_vertical"
+                android:clickable="true" android:focusable="true">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="تحديث التطبيق" android:textColor="@color/ink" android:textSize="14.5sp"
+                        android:fontFamily="@font/plex_sans_medium" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp" android:text="اعرف لو فيه نسخة أحدث ونزّلها"
+                        android:textColor="@color/ink3" android:textSize="11.5sp"
+                        android:fontFamily="@font/plex_sans_regular" />
+                </LinearLayout>
+                <ImageView android:layout_width="18dp" android:layout_height="18dp"
+                    android:src="@drawable/ic_arrow_l" app:tint="@color/ink3" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/line" />
+
+            <LinearLayout android:id="@+id/row_alerts" android:layout_width="match_parent"
+                android:layout_height="60dp" android:orientation="horizontal" android:gravity="center_vertical"
+                android:clickable="true" android:focusable="true">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="تنبيهات المالك" android:textColor="@color/ink" android:textSize="14.5sp"
+                        android:fontFamily="@font/plex_sans_medium" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp" android:text="راوتر وقع · باقة قرّبت تخلص"
+                        android:textColor="@color/ink3" android:textSize="11.5sp"
+                        android:fontFamily="@font/plex_sans_regular" />
+                </LinearLayout>
+                <ImageView android:layout_width="18dp" android:layout_height="18dp"
+                    android:src="@drawable/ic_arrow_l" app:tint="@color/ink3" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/line" />
+
+            <LinearLayout android:id="@+id/row_hotspot_pages" android:layout_width="match_parent"
+                android:layout_height="60dp" android:orientation="horizontal" android:gravity="center_vertical"
+                android:clickable="true" android:focusable="true">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="صفحة الدخول" android:textColor="@color/ink" android:textSize="14.5sp"
+                        android:fontFamily="@font/plex_sans_medium" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp" android:text="اللي المشترك بيشوفها: عربي وإنجليزي"
+                        android:textColor="@color/ink3" android:textSize="11.5sp"
+                        android:fontFamily="@font/plex_sans_regular" />
+                </LinearLayout>
+                <ImageView android:layout_width="18dp" android:layout_height="18dp"
+                    android:src="@drawable/ic_arrow_l" app:tint="@color/ink3" />
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="60dp"
+                android:orientation="horizontal" android:gravity="center_vertical">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="قفل التطبيق عند الفتح" android:textColor="@color/ink" android:textSize="14.5sp"
+                        android:fontFamily="@font/plex_sans_medium" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp" android:text="يطلب PIN المالك أول ما التطبيق يتفتح"
+                        android:textColor="@color/ink3" android:textSize="11.5sp"
+                        android:fontFamily="@font/plex_sans_regular" />
+                </LinearLayout>
+                <androidx.appcompat.widget.SwitchCompat android:id="@+id/sw_app_lock"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:text="البيع" android:textColor="@color/ink2"
+            android:textSize="12.5sp" android:fontFamily="@font/plex_sans_semibold" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:background="@drawable/bg_card" android:orientation="vertical"
+            android:paddingStart="16dp" android:paddingEnd="16dp">
+
+            <LinearLayout android:id="@+id/row_subscriber" android:layout_width="match_parent"
+                android:layout_height="58dp" android:orientation="horizontal" android:gravity="center_vertical"
+                android:clickable="true" android:focusable="true">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="صفحة المشترك" android:textColor="@color/ink" android:textSize="14.5sp"
+                    android:fontFamily="@font/plex_sans_medium" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="فتح" android:textColor="@color/ink3" android:textSize="12.5sp"
+                    android:fontFamily="@font/plex_sans_semibold" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/row_roles" android:layout_width="match_parent"
+                android:layout_height="58dp" android:orientation="horizontal" android:gravity="center_vertical"
+                android:clickable="true" android:focusable="true">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="الصلاحيات (مالك/موزع/مستخدم)" android:textColor="@color/ink" android:textSize="14.5sp"
+                    android:fontFamily="@font/plex_sans_medium" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="فتح" android:textColor="@color/ink3" android:textSize="12.5sp"
+                    android:fontFamily="@font/plex_sans_semibold" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/row_audit" android:layout_width="match_parent"
+                android:layout_height="58dp" android:orientation="horizontal" android:gravity="center_vertical"
+                android:clickable="true" android:focusable="true">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="سجل التدقيق" android:textColor="@color/ink" android:textSize="14.5sp"
+                    android:fontFamily="@font/plex_sans_medium" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="فتح" android:textColor="@color/ink3" android:textSize="12.5sp"
+                    android:fontFamily="@font/plex_sans_semibold" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/row_cards" android:layout_width="match_parent"
+                android:layout_height="58dp" android:orientation="horizontal" android:gravity="center_vertical"
+                android:clickable="true" android:focusable="true">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="الكروت وحالتها" android:textColor="@color/ink" android:textSize="14.5sp"
+                    android:fontFamily="@font/plex_sans_medium" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="فتح" android:textColor="@color/ink3" android:textSize="12.5sp"
+                    android:fontFamily="@font/plex_sans_semibold" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/row_card_design" android:layout_width="match_parent"
+                android:layout_height="58dp" android:orientation="horizontal" android:gravity="center_vertical"
+                android:clickable="true" android:focusable="true">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="تصميم الكارت" android:textColor="@color/ink" android:textSize="14.5sp"
+                    android:fontFamily="@font/plex_sans_medium" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="تعديل" android:textColor="@color/ink3" android:textSize="12.5sp"
+                    android:fontFamily="@font/plex_sans_semibold" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/row_packages" android:layout_width="match_parent"
+                android:layout_height="58dp" android:orientation="horizontal" android:gravity="center_vertical"
+                android:clickable="true" android:focusable="true">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="الباقات" android:textColor="@color/ink" android:textSize="14.5sp"
+                    android:fontFamily="@font/plex_sans_medium" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="تعديل" android:textColor="@color/ink3" android:textSize="12.5sp"
+                    android:fontFamily="@font/plex_sans_semibold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/btn_save" android:layout_width="match_parent" android:layout_height="56dp"
+            android:layout_marginTop="16dp" android:background="@drawable/bg_btn_primary" android:clickable="true"
+            android:focusable="true" android:gravity="center">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/save" android:textColor="#FFFFFF" android:textSize="16sp"
+                android:fontFamily="@font/plex_sans_semibold" />
+        </LinearLayout>
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:gravity="center" android:text="الوضع الليلي والإنجليزي وقفل PIN في المرحلة الجاية"
+            android:textColor="@color/ink3" android:textSize="11.5sp" android:fontFamily="@font/plex_sans_regular" />
+    </LinearLayout>
+</ScrollView>
