@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Looper
 import android.view.View
+import com.a2.mikhmon.data.CardStyles
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -153,9 +154,37 @@ class ScreenshotTest {
         shadowOf(Looper.getMainLooper()).idle()
         shoot(activity.findViewById(android.R.id.content), "carddesign")
         val sv = activity.findViewById<android.widget.ScrollView>(R.id.scroll)
+        sv.scrollTo(0, 1450)
+        shadowOf(Looper.getMainLooper()).idle()
+        shoot(activity.findViewById(android.R.id.content), "carddesign_ticket")
         sv.scrollTo(0, sv.getChildAt(0).height)
         shadowOf(Looper.getMainLooper()).idle()
         shoot(activity.findViewById(android.R.id.content), "carddesign2")
+    }
+
+    /** The small-ticket editor with its preset applied: the live preview must match print. */
+    @Test
+    fun ticketDesignScreen() {
+        val ctx = RuntimeEnvironment.getApplication()
+        val intent = Intent(ctx, CardDesignActivity::class.java)
+        val activity = Robolectric.buildActivity(CardDesignActivity::class.java, intent).create().get()
+        shadowOf(Looper.getMainLooper()).idle()
+        val root = activity.findViewById<View>(android.R.id.content)
+        findLabel(root, "شيتش بيتش")?.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        shoot(root, "carddesign_ticket_preset")
+        CardStyles.reset(activity)
+    }
+
+    private fun findLabel(v: View, text: String): View? {
+        if (v is android.widget.TextView && v.text.toString() == text) return v
+        if (v is android.view.ViewGroup) {
+            for (i in 0 until v.childCount) {
+                val found = findLabel(v.getChildAt(i), text)
+                if (found != null) return found
+            }
+        }
+        return null
     }
 
     @Test
@@ -278,6 +307,42 @@ class ScreenshotTest {
         val codes = com.a2.mikhmon.data.CodeGen.batch("", 8, 45, com.a2.mikhmon.data.CodeCharset.DIGITS)
         sheet.render(canvas, w.toFloat(), h.toFloat(), codes, pkg, "شبكة 2A", cafe.style, 45)
         val out = File("/tmp/shots/cafe_sheet45.png")
+        out.parentFile?.mkdirs()
+        FileOutputStream(out).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
+    fun ticketCard() {
+        val ctx = RuntimeEnvironment.getApplication()
+        val ticket = com.a2.mikhmon.data.CardPresets.all().first { it.name == "شيتش بيتش" }
+        val pkg = com.a2.mikhmon.data.Pkg("p1g", "hs-1g-3h", "1 جيجا / 3 ساعات", 1_000_000_000L, "3h", 5)
+        val sheet = com.a2.mikhmon.ui.VoucherSheet(ctx)
+        val w = 1470
+        val h = (w * 77f / 183.67f).toInt()
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        canvas.drawColor(0xFFFFFFFF.toInt())
+        val style = ticket.style.copy(supportPhone = "01114244309", cafeAr = "شيتش بيتش")
+        sheet.drawCard(canvas, android.graphics.RectF(0f, 0f, w.toFloat(), h.toFloat()), "75752540", pkg, "شبكة 2A", style, 1)
+        val out = File("/tmp/shots/ticket_card.png")
+        out.parentFile?.mkdirs()
+        FileOutputStream(out).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
+    fun ticketSheet30() {
+        val ctx = RuntimeEnvironment.getApplication()
+        val ticket = com.a2.mikhmon.data.CardPresets.all().first { it.name == "شيتش بيتش" }
+        val pkg = com.a2.mikhmon.data.Pkg("p1g", "hs-1g-3h", "1 جيجا / 3 ساعات", 1_000_000_000L, "3h", 5)
+        val sheet = com.a2.mikhmon.ui.VoucherSheet(ctx)
+        val w = 1190
+        val h = 1684
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        canvas.drawColor(0xFFFFFFFF.toInt())
+        val codes = com.a2.mikhmon.data.CodeGen.batch("", 8, 30, com.a2.mikhmon.data.CodeCharset.DIGITS)
+        sheet.render(canvas, w.toFloat(), h.toFloat(), codes, pkg, "شبكة 2A", ticket.style.copy(supportPhone = "01114244309"), 30)
+        val out = File("/tmp/shots/ticket_sheet30.png")
         out.parentFile?.mkdirs()
         FileOutputStream(out).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }

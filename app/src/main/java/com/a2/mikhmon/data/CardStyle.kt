@@ -26,14 +26,40 @@ data class CardStyle(
     val showSerial: Boolean = false,
     val codeScale: Float = 1f,
     val dashedBorder: Boolean = true,
-    /** "grid" is the normal card; "cafe" is the horizontal cafe ticket. */
+    /** "grid" is the normal card; "cafe" is the horizontal cafe ticket; "ticket" is the
+     *  small shop ticket (name, price, code, data amount, support phone). */
     val layout: String = "grid",
     val cafeAr: String = "كافيه الارزاق",
     val cafeEn: String = "Coffee Shop",
     val stripColor: Int = 0xFFF2C230.toInt(),
     val showSocial: Boolean = true,
     val socials: String = "facebook,whatsapp,youtube,instagram,tiktok",
-    val codeCharset: String = "clean"
+    val codeCharset: String = "clean",
+    // ticket layout wording, all editable from the card design screen
+    val ticketPriceLabel: String = "سعر الكارت",
+    val ticketPriceUnit: String = "جنيه",
+    val ticketDataLabel: String = "رقم الكارت",
+    val ticketDataUnit: String = "ميجا",
+    /** Written on the card when set; blank means "use the package". */
+    val ticketPrice: String = "",
+    val ticketData: String = "",
+    val supportLine: String = "لتركيب السيستم والاستفسار",
+    val supportPhone: String = "",
+    val extraLine: String = "",
+    // ticket look controls, all editable from the card design screen
+    val ticketFont: String = "sans",
+    val nameScale: Float = 1f,
+    val borderColor: Int = 0xFF101720.toInt(),
+    val borderWidth: Float = 1f,
+    val padScale: Float = 1f,
+    val logoPos: String = "right",
+    val priceSide: String = "left",
+    val dataSide: String = "right",
+    val order: String = "code,support,extra",
+    val showName: Boolean = true,
+    val showCode: Boolean = true,
+    val showSupport: Boolean = true,
+    val showExtra: Boolean = true
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("logo", logo)
@@ -59,6 +85,28 @@ data class CardStyle(
         put("showSocial", showSocial)
         put("socials", socials)
         put("codeCharset", codeCharset)
+        put("ticketPriceLabel", ticketPriceLabel)
+        put("ticketPriceUnit", ticketPriceUnit)
+        put("ticketDataLabel", ticketDataLabel)
+        put("ticketDataUnit", ticketDataUnit)
+        put("ticketPrice", ticketPrice)
+        put("ticketData", ticketData)
+        put("supportLine", supportLine)
+        put("supportPhone", supportPhone)
+        put("extraLine", extraLine)
+        put("ticketFont", ticketFont)
+        put("nameScale", nameScale.toDouble())
+        put("borderColor", borderColor)
+        put("borderWidth", borderWidth.toDouble())
+        put("padScale", padScale.toDouble())
+        put("logoPos", logoPos)
+        put("priceSide", priceSide)
+        put("dataSide", dataSide)
+        put("order", order)
+        put("showName", showName)
+        put("showCode", showCode)
+        put("showSupport", showSupport)
+        put("showExtra", showExtra)
     }
 
     companion object {
@@ -85,7 +133,29 @@ data class CardStyle(
             stripColor = o.optInt("stripColor", base.stripColor),
             showSocial = o.optBoolean("showSocial", base.showSocial),
             socials = o.optString("socials", base.socials),
-            codeCharset = o.optString("codeCharset", base.codeCharset)
+            codeCharset = o.optString("codeCharset", base.codeCharset),
+            ticketPriceLabel = o.optString("ticketPriceLabel", base.ticketPriceLabel),
+            ticketPriceUnit = o.optString("ticketPriceUnit", base.ticketPriceUnit),
+            ticketDataLabel = o.optString("ticketDataLabel", base.ticketDataLabel),
+            ticketDataUnit = o.optString("ticketDataUnit", base.ticketDataUnit),
+            ticketPrice = o.optString("ticketPrice", base.ticketPrice),
+            ticketData = o.optString("ticketData", base.ticketData),
+            supportLine = o.optString("supportLine", base.supportLine),
+            supportPhone = o.optString("supportPhone", base.supportPhone),
+            extraLine = o.optString("extraLine", base.extraLine),
+            ticketFont = o.optString("ticketFont", base.ticketFont),
+            nameScale = o.optDouble("nameScale", base.nameScale.toDouble()).toFloat(),
+            borderColor = o.optInt("borderColor", base.borderColor),
+            borderWidth = o.optDouble("borderWidth", base.borderWidth.toDouble()).toFloat(),
+            padScale = o.optDouble("padScale", base.padScale.toDouble()).toFloat(),
+            logoPos = o.optString("logoPos", base.logoPos),
+            priceSide = o.optString("priceSide", base.priceSide),
+            dataSide = o.optString("dataSide", base.dataSide),
+            order = o.optString("order", base.order),
+            showName = o.optBoolean("showName", base.showName),
+            showCode = o.optBoolean("showCode", base.showCode),
+            showSupport = o.optBoolean("showSupport", base.showSupport),
+            showExtra = o.optBoolean("showExtra", base.showExtra)
         )
     }
 }
@@ -138,6 +208,38 @@ object CardPresets {
                 codeCharset = "digits",
                 cafeAr = "كافيه الارزاق",
                 cafeEn = "Coffee Shop"
+            )
+        ),
+        CardTemplate(
+            "شيتش بيتش",
+            CardStyle(
+                layout = "ticket",
+                qr = "hidden",
+                dashedBorder = false,
+                codeScale = 1f,
+                codeCharset = "digits",
+                cafeAr = "شيتش بيتش",
+                cafeEn = "",
+                showPrice = true,
+                showPackage = true,
+                showNetwork = false,
+                showHint = false,
+                showSocial = false,
+                ticketPriceLabel = "سعر الكارت",
+                ticketPriceUnit = "جنيه",
+                ticketDataLabel = "رقم الكارت",
+                ticketDataUnit = "ميجا",
+                supportLine = "لتركيب السيستم والاستفسار",
+                supportPhone = "",
+                extraLine = "",
+                ticketFont = "sans",
+                borderColor = 0xFF101720.toInt(),
+                borderWidth = 1f,
+                padScale = 1f,
+                logoPos = "right",
+                priceSide = "left",
+                dataSide = "right",
+                order = "code,support,extra"
             )
         ),
         CardTemplate(

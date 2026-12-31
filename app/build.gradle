@@ -11,15 +11,40 @@ android {
         applicationId "com.a2.mikhmon"
         minSdk 24
         targetSdk 33
-        versionCode 17
-        versionName "0.14.0"
+        versionCode 18
+        versionName "0.15.0"
         resourceConfigurations += ["ar", "en"]
     }
 
+    // The signing key is never in the repo: keystore/restore.sh writes it (and
+    // keystore/keystore.properties) from the copy in Instinct Vault, or the values come
+    // from the environment. Every build must use the same key, or Android refuses the
+    // update over an older version and the in-app updater rejects the file.
+    def keyProps = new Properties()
+    def keyPropsFile = rootProject.file('keystore/keystore.properties')
+    if (keyPropsFile.exists()) {
+        keyPropsFile.withInputStream { keyProps.load(it) }
+    }
+    def signingValue = { String key, String env ->
+        project.findProperty(key) ?: System.getenv(env) ?: keyProps.getProperty(key)
+    }
+
+    signingConfigs {
+        release {
+            storeFile rootProject.file(signingValue('RELEASE_STORE_FILE', 'A2_STORE_FILE') ?: 'keystore/2a-debug.jks')
+            storePassword signingValue('RELEASE_STORE_PASSWORD', 'A2_STORE_PASSWORD')
+            keyAlias signingValue('RELEASE_KEY_ALIAS', 'A2_KEY_ALIAS') ?: '2a'
+            keyPassword signingValue('RELEASE_KEY_PASSWORD', 'A2_KEY_PASSWORD') ?: signingValue('RELEASE_STORE_PASSWORD', 'A2_STORE_PASSWORD')
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig signingConfigs.release
+        }
         release {
             minifyEnabled false
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
         }
     }
 

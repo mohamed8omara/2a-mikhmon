@@ -49,6 +49,7 @@ class VouchersActivity : AppCompatActivity() {
         findViewById<FrameLayout>(R.id.btn_back).setOnClickListener { finish() }
         perPage = SecureStore.prefs(this).getInt("per_page", 8)
         findViewById<View>(R.id.per8).setOnClickListener { setPerPage(8) }
+        findViewById<View>(R.id.per30).setOnClickListener { setPerPage(30) }
         findViewById<View>(R.id.per24).setOnClickListener { setPerPage(24) }
         findViewById<View>(R.id.per45).setOnClickListener { setPerPage(45) }
         findViewById<View>(R.id.pages1).setOnClickListener { setPages(1) }
@@ -71,7 +72,7 @@ class VouchersActivity : AppCompatActivity() {
     private fun setPerPage(value: Int) {
         perPage = value
         SecureStore.prefs(this).edit().putInt("per_page", value).apply()
-        for ((id, v) in listOf(R.id.per8 to 8, R.id.per24 to 24, R.id.per45 to 45)) {
+        for ((id, v) in listOf(R.id.per8 to 8, R.id.per30 to 30, R.id.per24 to 24, R.id.per45 to 45)) {
             val tv = findViewById<TextView>(id)
             tv.setBackgroundResource(if (v == value) R.drawable.bg_seg_on else android.R.color.transparent)
             tv.setTextColor(ContextCompat.getColor(this, if (v == value) R.color.ink else R.color.ink2))

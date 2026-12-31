@@ -82,11 +82,15 @@ input.mono{ font-family:"Plex Mono",Menlo,Consolas,monospace; letter-spacing:2px
   </div>
 </div>
 
+<div id="rosError" style="display:none">$(error)</div>
 <script>
 var chapId = '$(chap-id)';
 var chapChallenge = '$(chap-challenge)';
 var plainPass = '$(plain-passwd)';
-var errMsg = '$(error)';
+// RouterOS 6.49 writes the error text into the page; reading it from the element
+// keeps a quote or a tag in an Arabic error from breaking the whole script.
+var rosErrorNode = document.getElementById('rosError');
+var errMsg = rosErrorNode ? (rosErrorNode.textContent || '').replace(/^\s+|\s+$/g, '') : '';
 </script>
 <script><!--MD5--></script>
 <script>

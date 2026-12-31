@@ -55,6 +55,9 @@
                 <TextView android:id="@+id/per8" android:layout_width="44dp" android:layout_height="28dp"
                     android:gravity="center" android:text="8" android:textColor="@color/ink2" android:textSize="12.5sp"
                     android:fontFamily="@font/plex_mono_semibold" />
+                <TextView android:id="@+id/per30" android:layout_width="44dp" android:layout_height="28dp"
+                    android:gravity="center" android:text="30" android:textColor="@color/ink2" android:textSize="12.5sp"
+                    android:fontFamily="@font/plex_mono_semibold" />
                 <TextView android:id="@+id/per24" android:layout_width="44dp" android:layout_height="28dp"
                     android:gravity="center" android:text="24" android:textColor="@color/ink2" android:textSize="12.5sp"
                     android:fontFamily="@font/plex_mono_semibold" />

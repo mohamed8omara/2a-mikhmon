@@ -94,19 +94,141 @@ class CardDesignActivity : AppCompatActivity() {
             tv.textSize = 11.5f
             tv.gravity = Gravity.CENTER
             tv.setTypeface(null, Typeface.BOLD)
-            tv.setPadding(dp(4), dp(9), dp(4), dp(9))
+            tv.setPadding(dp(12), dp(9), dp(12), dp(9))
             tv.setBackgroundResource(R.drawable.bg_chip)
             tv.setTextColor(ContextCompat.getColor(this, R.color.ink2))
             tv.setOnClickListener {
-                apply(preset.style)
+                apply(preset.style, rebuild = true)
                 Toast.makeText(this, "تم تطبيق ${preset.name}", Toast.LENGTH_SHORT).show()
             }
-            val lp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
             lp.marginEnd = dp(5)
             presetRow.addView(tv, lp)
         }
-        presetCard.addView(presetRow)
+        // six presets no longer fit on one screen width: scroll them sideways
+        val presetScroll = android.widget.HorizontalScrollView(this)
+        presetScroll.isHorizontalScrollBarEnabled = false
+        presetScroll.addView(presetRow)
+        presetCard.addView(presetScroll)
         content.addView(presetCard)
+
+        // ---- the small shop ticket: a full editor, the shop sets it up as it likes
+        content.addView(sectionLabel("كارت المكان الصغير (زي كارت الشبكة المطبوع)"))
+        val tkData = card()
+        tkData.addView(subLabel("اللي يطبع على الكارت"))
+        tkData.addView(textField("اسم المكان", style.cafeAr) { apply(style.copy(layout = "ticket", cafeAr = it)) })
+        tkData.addView(textField("لافتة رقم الكارت", style.ticketDataLabel) { apply(style.copy(layout = "ticket", ticketDataLabel = it)) })
+        tkData.addView(textField("السعر (فاضي = سعر الباقة)", style.ticketPrice) { apply(style.copy(layout = "ticket", ticketPrice = it)) })
+        tkData.addView(textField("الباقة بالميجا (فاضي = من الباقة)", style.ticketData) { apply(style.copy(layout = "ticket", ticketData = it)) })
+        tkData.addView(textField("سطر التركيب والاستفسار", style.supportLine) { apply(style.copy(layout = "ticket", supportLine = it)) })
+        tkData.addView(textField("رقم الاستفسار", style.supportPhone) { apply(style.copy(layout = "ticket", supportPhone = it)) })
+        tkData.addView(textField("سطر إضافي (فاضي = مخفي)", style.extraLine) { apply(style.copy(layout = "ticket", extraLine = it)) })
+        content.addView(tkData)
+
+        val tkWords = card()
+        tkWords.addView(subLabel("لافتات ووحدات"))
+        tkWords.addView(textField("لافتة السعر", style.ticketPriceLabel) { apply(style.copy(layout = "ticket", ticketPriceLabel = it)) })
+        tkWords.addView(textField("وحدة السعر", style.ticketPriceUnit) { apply(style.copy(layout = "ticket", ticketPriceUnit = it)) })
+        tkWords.addView(textField("وحدة الباقة", style.ticketDataUnit) { apply(style.copy(layout = "ticket", ticketDataUnit = it)) })
+        content.addView(tkWords)
+
+        val tkLook = card()
+        tkLook.addView(subLabel("الخط"))
+        tkLook.addView(segmented(
+            listOf("sans" to "عادي", "mono" to "أرقام عريضة"),
+            { style.ticketFont },
+            { apply(style.copy(layout = "ticket", ticketFont = it)) }
+        ))
+        tkLook.addView(subLabel("حجم اسم المكان"))
+        tkLook.addView(segmented(
+            listOf("0.8" to "صغير", "1.0" to "عادي", "1.3" to "كبير"),
+            { if (style.nameScale >= 1.2f) "1.3" else if (style.nameScale <= 0.9f) "0.8" else "1.0" },
+            { apply(style.copy(layout = "ticket", nameScale = it.toFloat())) }
+        ))
+        tkLook.addView(subLabel("حجم رقم الكارت"))
+        tkLook.addView(segmented(
+            listOf("0.8" to "صغير", "1.0" to "عادي", "1.3" to "كبير"),
+            { if (style.codeScale >= 1.15f) "1.3" else if (style.codeScale <= 0.9f) "0.8" else "1.0" },
+            { apply(style.copy(layout = "ticket", codeScale = it.toFloat())) }
+        ))
+        tkLook.addView(subLabel("المسافات الداخلية"))
+        tkLook.addView(segmented(
+            listOf("0.75" to "ضيقة", "1.0" to "عادية", "1.3" to "واسعة"),
+            { if (style.padScale >= 1.2f) "1.3" else if (style.padScale <= 0.85f) "0.75" else "1.0" },
+            { apply(style.copy(layout = "ticket", padScale = it.toFloat())) }
+        ))
+        tkLook.addView(subLabel("سُمك الإطار"))
+        tkLook.addView(segmented(
+            listOf("0" to "بدون", "0.6" to "رفيع", "1.0" to "عادي", "2.0" to "سميك"),
+            { if (style.borderWidth <= 0.01f) "0" else if (style.borderWidth <= 0.8f) "0.6" else if (style.borderWidth >= 1.6f) "2.0" else "1.0" },
+            { apply(style.copy(layout = "ticket", borderWidth = it.toFloat())) }
+        ))
+        tkLook.addView(subLabel("لون الإطار"))
+        tkLook.addView(swatches(
+            listOf(0xFF101720L, 0xFFF0482BL, 0xFF1F8A5BL, 0xFFC8912AL, 0xFF7E8A96L),
+            { style.borderColor },
+            { apply(style.copy(layout = "ticket", borderColor = it)) }
+        ))
+        tkLook.addView(subLabel("خلفية الكارت"))
+        tkLook.addView(swatches(
+            listOf(0xFFFFFFFFL, 0xFFF4F1EBL, 0xFFF7F3E3L, 0xFF101720L),
+            { style.bg },
+            { picked ->
+                val nextInk = if (picked == 0xFF101720.toInt()) Color.WHITE else style.ink
+                apply(style.copy(layout = "ticket", bg = picked, ink = nextInk))
+            }
+        ))
+        tkLook.addView(subLabel("لون النص"))
+        tkLook.addView(swatches(
+            listOf(0xFF101720L, 0xFFF0482BL, 0xFF1F8A5BL, 0xFF2A6FDBL, 0xFFFFFFFFL),
+            { style.ink },
+            { apply(style.copy(layout = "ticket", ink = it)) }
+        ))
+        content.addView(tkLook)
+
+        val tkOrder = card()
+        tkOrder.addView(subLabel("ترتيب العناصر تحت الاسم"))
+        tkOrder.addView(segmented(
+            listOf(
+                "code,support,extra" to "رقم · دعم",
+                "support,code,extra" to "دعم · رقم",
+                "code,extra,support" to "رقم · إضافي · دعم"
+            ),
+            { style.order },
+            { apply(style.copy(layout = "ticket", order = it)) }
+        ))
+        tkOrder.addView(subLabel("السعر"))
+        tkOrder.addView(segmented(
+            listOf("left" to "شمال", "right" to "يمين"),
+            { style.priceSide },
+            { apply(style.copy(layout = "ticket", priceSide = it)) }
+        ))
+        tkOrder.addView(subLabel("الباقة"))
+        tkOrder.addView(segmented(
+            listOf("right" to "يمين", "left" to "شمال"),
+            { style.dataSide },
+            { apply(style.copy(layout = "ticket", dataSide = it)) }
+        ))
+        tkOrder.addView(subLabel("مكان اللوجو / الكوباية"))
+        tkOrder.addView(segmented(
+            listOf("right" to "يمين", "left" to "شمال", "top" to "فوق", "none" to "مخفي"),
+            { style.logoPos },
+            { apply(style.copy(layout = "ticket", logoPos = it)) }
+        ))
+        tkOrder.addView(toggleRow("اسم المكان", { style.showName }) { apply(style.copy(layout = "ticket", showName = it)) })
+        tkOrder.addView(toggleRow("رقم الكارت", { style.showCode }) { apply(style.copy(layout = "ticket", showCode = it)) })
+        tkOrder.addView(toggleRow("السعر", { style.showPrice }) { apply(style.copy(layout = "ticket", showPrice = it)) })
+        tkOrder.addView(toggleRow("الباقة", { style.showPackage }) { apply(style.copy(layout = "ticket", showPackage = it)) })
+        tkOrder.addView(toggleRow("سطر الدعم والرقم", { style.showSupport }) { apply(style.copy(layout = "ticket", showSupport = it)) })
+        tkOrder.addView(toggleRow("السطر الإضافي", { style.showExtra }) { apply(style.copy(layout = "ticket", showExtra = it)) })
+        content.addView(tkOrder)
+
+        val sizeNote = TextView(this)
+        sizeNote.text = "مقاس الكارت 6.5 × 2.7 سم · 30 كارت في ورقة A4 · المعاينة فوق بنفس مقاس الطباعة"
+        sizeNote.setTextColor(ContextCompat.getColor(this, R.color.ink3))
+        sizeNote.textSize = 11.5f
+        sizeNote.setPadding(0, dp(10), 0, dp(2))
+        content.addView(sizeNote)
 
         // ---- cafe ticket
         content.addView(sectionLabel("قالب الكافيه"))
@@ -241,7 +363,7 @@ class CardDesignActivity : AppCompatActivity() {
         reset.setPadding(0, dp(20), 0, dp(8))
         reset.setOnClickListener {
             CardStyles.reset(this)
-            apply(CardStyle())
+            apply(CardStyle(), rebuild = true)
         }
         content.addView(reset)
 
@@ -253,14 +375,16 @@ class CardDesignActivity : AppCompatActivity() {
         refreshers.forEach { it() }
     }
 
-    private fun apply(next: CardStyle) {
+    private fun apply(next: CardStyle, rebuild: Boolean = false) {
         style = next
         CardStyles.save(this, style)
         // A template can set the code alphabet (the cafe card wants digits only).
         if (next.codeCharset.isNotBlank()) {
             com.a2.mikhmon.data.SecureStore.prefs(this).edit().putString("code_charset", next.codeCharset).apply()
         }
-        refreshAll()
+        // A preset, a saved template or an import replaces every field, so the whole
+        // editor is rebuilt; typing only redraws the preview.
+        if (rebuild) build() else refreshAll()
     }
 
     private fun renderTemplates(box: LinearLayout) {
@@ -292,7 +416,7 @@ class CardDesignActivity : AppCompatActivity() {
             load.setTypeface(null, Typeface.BOLD)
             load.setPadding(dp(10), dp(4), 0, dp(4))
             load.setOnClickListener {
-                apply(t.style)
+                apply(t.style, rebuild = true)
                 Toast.makeText(this, "تم تطبيق ${t.name}", Toast.LENGTH_SHORT).show()
             }
             row.addView(load)
@@ -369,7 +493,7 @@ class CardDesignActivity : AppCompatActivity() {
             if (parsed == null) {
                 Toast.makeText(this, "الملف مش تصميم صالح", Toast.LENGTH_SHORT).show()
             } else {
-                apply(parsed)
+                apply(parsed, rebuild = true)
                 Toast.makeText(this, "تم استيراد التصميم", Toast.LENGTH_SHORT).show()
             }
         } catch (e: Exception) {

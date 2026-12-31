@@ -1,0 +1,18 @@
+2A Hotspot signing certificate
+==============================
+
+SHA-256: 42:0F:A8:DA:87:AC:D4:96:5C:6C:33:39:6E:8A:7E:93:88:F5:74:DA:5E:69:75:6C:70:0C:F1:F5:71:C4:4C:EF
+SHA-1:   1B:0E:7F:F5:82:42:B7:06:F9:A8:C7:DA:CA:AE:B1:4C:F0:16:89:71
+Subject: CN=2A Hotspot, OU=2A, O=2A, L=Cairo, C=EG
+Alias:   2a
+
+Why it matters: Android refuses an update signed by another key
+(INSTALL_FAILED_UPDATE_INCOMPATIBLE), and the in-app updater checks the signature before
+installing. Every release from 0.15.0 on must carry this certificate.
+
+Where the key lives: Instinct Vault, entry "2A Hotspot signing keystore (base64 JKS, 2026-12-31)",
+with its password in "2A Hotspot keystore passphrase". It is not in this repo, and it must not be:
+anyone holding it could sign an APK that installs over the owner's copy.
+
+Verified with:
+  apksigner verify --print-certs app/build/outputs/apk/debug/app-debug.apk

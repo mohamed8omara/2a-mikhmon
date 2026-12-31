@@ -8,3 +8,10 @@
 /captures
 .externalNativeBuild
 .cxx
+
+# The signing key never goes in the repo: the build restores it from Instinct Vault
+# (see keystore/restore.sh). Only its fingerprint is committed.
+/keystore/*.jks
+/keystore/*.keystore
+/keystore/*.b64
+/keystore/keystore.properties

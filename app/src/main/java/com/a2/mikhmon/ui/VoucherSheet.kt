@@ -62,11 +62,16 @@ class VoucherSheet(context: Context) {
         val gap: Float
         when (perPage) {
             45 -> { cols = 3; rows = 15; margin = 20f; gap = 4f }
+            30 -> { cols = 3; rows = 10; margin = 18f; gap = 4f }
             24 -> { cols = 3; rows = 8; margin = 22f; gap = 6f }
             else -> { cols = 2; rows = 4; margin = 26f; gap = 10f }
         }
         val cardW = (pageW - margin * 2 - gap * (cols - 1)) / cols
         val cardH = (pageH - margin * 2 - gap * (rows - 1)) / rows
+
+        // Cut marks in the margins: short ticks lined up with every gap, so a sheet
+        // can be cut with a ruler or a guillotine without measuring anything.
+        drawCutMarks(canvas, margin, gap, cols, rows, cardW, cardH, pageW, pageH)
 
         for (i in 0 until cols * rows) {
             val col = i % cols
@@ -92,6 +97,10 @@ class VoucherSheet(context: Context) {
     ) {
         if (style.layout == "cafe") {
             drawCafe(canvas, rect, code, pkg, style)
+            return
+        }
+        if (style.layout == "ticket") {
+            drawTicket(canvas, rect, code, pkg, style)
             return
         }
 
@@ -350,6 +359,286 @@ class VoucherSheet(context: Context) {
                 canvas.drawBitmap(bmp, null, qr, Paint(Paint.FILTER_BITMAP_FLAG))
             }
         }
+    }
+
+    /** Short ticks in the page margins, lined up with every gap between cards. */
+    private fun drawCutMarks(
+        canvas: Canvas, margin: Float, gap: Float, cols: Int, rows: Int,
+        cardW: Float, cardH: Float, pageW: Float, pageH: Float
+    ) {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFFBDBDBD.toInt()
+            strokeWidth = 0.5f
+        }
+        val tick = minOf(margin * 0.65f, 9f)
+        for (c in 1 until cols) {
+            val x = margin + c * cardW + (c - 1) * gap + gap / 2f
+            canvas.drawLine(x, 0f, x, tick, p)
+            canvas.drawLine(x, pageH - tick, x, pageH, p)
+        }
+        for (r in 1 until rows) {
+            val y = margin + r * cardH + (r - 1) * gap + gap / 2f
+            canvas.drawLine(0f, y, tick, y, p)
+            canvas.drawLine(pageW - tick, y, pageW, y, p)
+        }
+    }
+
+    /**
+     * The small shop ticket: a framed card with the place name on top, the card
+     * number in a pill, the price on one side and the data amount on the other,
+     * and the support phone at the bottom. Every element is optional, the order
+     * of the middle column comes from CardStyle.order, and the look (font, sizes,
+     * colours, border, padding, logo place) comes from the style too, so the shop
+     * can arrange it however it likes.
+     */
+    private fun drawTicket(canvas: Canvas, rect: RectF, code: String, pkg: Pkg, style: CardStyle) {
+        val w = rect.width()
+        val h = rect.height()
+        canvas.drawRect(rect, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = style.bg })
+
+        val padScale = style.padScale.coerceIn(0.6f, 1.6f)
+        val pad = h * 0.085f * padScale
+        val frame = RectF(rect.left + pad, rect.top + pad, rect.right - pad, rect.bottom - pad)
+        if (style.borderWidth > 0.01f) {
+            val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                setStyle(Paint.Style.STROKE)
+                color = style.borderColor
+                strokeWidth = maxOf(0.35f, h * 0.014f * style.borderWidth.coerceIn(0f, 3f))
+            }
+            canvas.drawRect(frame, framePaint)
+        }
+
+        val innerPad = h * 0.045f * padScale
+        val inner = RectF(
+            frame.left + innerPad, frame.top + innerPad,
+            frame.right - innerPad, frame.bottom - innerPad
+        )
+        if (inner.width() <= 1f || inner.height() <= 1f) return
+
+        val sideW = w * 0.2f
+        val leftCol = RectF(inner.left, inner.top, inner.left + sideW, inner.bottom)
+        val rightCol = RectF(inner.right - sideW, inner.top, inner.right, inner.bottom)
+
+        val priceSide = if (style.priceSide == "right") "right" else "left"
+        var dataSide = if (style.dataSide == "left") "left" else "right"
+        if (dataSide == priceSide) dataSide = if (priceSide == "right") "left" else "right"
+        val priceCol = if (priceSide == "right") rightCol else leftCol
+        val dataCol = if (dataSide == "right") rightCol else leftCol
+        val midCol = RectF(leftCol.right, inner.top, rightCol.left, inner.bottom)
+
+        // logo / cup, in the corner the style asks for
+        val logoH = inner.height() * 0.36f
+        var logoBox: RectF? = null
+        when (style.logoPos) {
+            "none" -> {}
+            "left" -> logoBox = RectF(leftCol.left, inner.top, leftCol.right, inner.top + logoH)
+            "top" -> {
+                val lw = w * 0.18f
+                logoBox = RectF(
+                    inner.centerX() - lw / 2f, inner.top,
+                    inner.centerX() + lw / 2f, inner.top + logoH * 0.85f
+                )
+            }
+            else -> logoBox = RectF(rightCol.left, inner.top, rightCol.right, inner.top + logoH)
+        }
+        logoBox?.let { drawTicketLogo(canvas, it, style) }
+
+        // the place name: a header across the card, beside the logo
+        var headerTop = inner.top
+        if (style.logoPos == "top" && logoBox != null) headerTop = logoBox!!.bottom
+        val headerH = if (style.showName && style.cafeAr.isNotBlank()) inner.height() * 0.30f else 0f
+        if (headerH > 0f) {
+            val nameLeft = if (logoBox != null && style.logoPos == "left") logoBox!!.right else inner.left
+            val nameRight = if (logoBox != null && style.logoPos == "right") logoBox!!.left else inner.right
+            drawTicketText(
+                canvas, style.cafeAr,
+                RectF(nameLeft, headerTop, nameRight, headerTop + headerH),
+                headerH * 0.80f * style.nameScale.coerceIn(0.5f, 1.8f), style.ink, sans
+            )
+        }
+        val contentTop = headerTop + headerH
+
+        // the rest of the middle column, in the order the style gives
+        val keys = style.order.split(",").map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+        val blocks = ArrayList<Pair<String, Float>>()
+        for (k in keys) {
+            when (k) {
+                "code" -> if (style.showCode && code.isNotBlank()) blocks.add("code" to 0.42f)
+                "support" -> if (style.showSupport && (style.supportLine.isNotBlank() || style.supportPhone.isNotBlank())) {
+                    blocks.add("support" to 0.22f)
+                }
+                "extra" -> if (style.showExtra && style.extraLine.isNotBlank()) blocks.add("extra" to 0.15f)
+            }
+        }
+        val midHeight = (midCol.bottom - contentTop).coerceAtLeast(1f)
+        val weights = blocks.sumOf { it.second.toDouble() }.toFloat().coerceAtLeast(0.01f)
+        var y = contentTop
+        for ((key, weight) in blocks) {
+            val bh = midHeight * weight / weights
+            val box = RectF(midCol.left, y, midCol.right, y + bh)
+            when (key) {
+                "code" -> drawTicketCode(canvas, box, code, style)
+                "support" -> drawTicketSupport(canvas, box, style)
+                "extra" -> drawTicketText(canvas, style.extraLine, box, bh * 0.6f, style.ink, sansRegular)
+            }
+            y += bh
+        }
+
+        // price column
+        if (style.showPrice) {
+            val ch = priceCol.bottom - contentTop
+            val sideInset = w * 0.012f
+            if (ch > 1f) {
+                drawTicketText(
+                    canvas, style.ticketPriceLabel,
+                    RectF(priceCol.left + sideInset, contentTop + ch * 0.02f, priceCol.right - sideInset, contentTop + ch * 0.26f),
+                    ch * 0.115f, style.ink, sans
+                )
+                drawTicketText(
+                    canvas, if (style.ticketPrice.isBlank()) pkg.price.toString() else style.ticketPrice,
+                    RectF(priceCol.left + sideInset, contentTop + ch * 0.26f, priceCol.right - sideInset, contentTop + ch * 0.74f),
+                    ch * 0.40f, style.ink, ticketNumeric(style)
+                )
+                drawTicketText(
+                    canvas, style.ticketPriceUnit,
+                    RectF(priceCol.left + sideInset, contentTop + ch * 0.74f, priceCol.right - sideInset, contentTop + ch * 0.97f),
+                    ch * 0.16f, style.ink, sans
+                )
+            }
+        }
+
+        // data column, under the logo when the logo sits there
+        if (style.showPackage) {
+            var top = dataCol.top
+            if (logoBox != null && style.logoPos != "top" && dataCol.contains(logoBox!!.centerX(), logoBox!!.centerY())) {
+                top = logoBox!!.bottom
+            }
+            if (logoBox == null) top = contentTop
+            val room = (dataCol.bottom - top).coerceAtLeast(1f)
+            val sideInset = w * 0.012f
+            drawTicketText(
+                canvas, if (style.ticketData.isBlank()) ticketData(pkg) else style.ticketData,
+                RectF(dataCol.left + sideInset, top + room * 0.42f, dataCol.right - sideInset, top + room * 0.76f),
+                room * 0.42f, style.ink, ticketNumeric(style)
+            )
+            drawTicketText(
+                canvas, style.ticketDataUnit,
+                RectF(dataCol.left + sideInset, top + room * 0.76f, dataCol.right - sideInset, top + room * 0.97f),
+                room * 0.17f, style.ink, sans
+            )
+        }
+    }
+
+    private fun ticketNumeric(style: CardStyle): Typeface? =
+        if (style.ticketFont == "mono") mono else sans
+
+    /** "1 GB" reads as 1000 on the card, the way the printed tickets show it. */
+    private fun ticketData(pkg: Pkg): String {
+        val mb = pkg.bytes / 1_000_000L
+        return if (mb > 0) mb.toString() else ""
+    }
+
+    /** Centred text in a box, shrunk until it fits the width. */
+    private fun drawTicketText(
+        canvas: Canvas, text: String, box: RectF, size: Float, color: Int, typeface: Typeface?
+    ) {
+        if (text.isBlank() || box.width() <= 0.5f || box.height() <= 0.5f) return
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = color
+            this.typeface = typeface
+            textAlign = Paint.Align.CENTER
+            textSize = size.coerceAtLeast(2f)
+            isFakeBoldText = typeface === sans
+        }
+        var s = p.textSize
+        while (p.measureText(text) > box.width() && s > 2f) {
+            s -= 0.2f
+            p.textSize = s
+        }
+        val fm = p.fontMetrics
+        val baseline = box.centerY() - (fm.ascent + fm.descent) / 2f
+        canvas.drawText(text, box.centerX(), baseline, p)
+    }
+
+    /** The card number under its own label, boxed in a pill like the printed tickets. */
+    private fun drawTicketCode(canvas: Canvas, box: RectF, code: String, style: CardStyle) {
+        val hasLabel = style.ticketDataLabel.isNotBlank()
+        val labelH = if (hasLabel) box.height() * 0.24f else 0f
+        if (hasLabel) {
+            drawTicketText(
+                canvas, style.ticketDataLabel,
+                RectF(box.left, box.top, box.right, box.top + labelH),
+                labelH * 0.72f, style.ink, sans
+            )
+        }
+        val room = RectF(box.left, box.top + labelH, box.right, box.bottom)
+        val pillH = room.height() * 0.86f
+        val pill = RectF(room.left, room.centerY() - pillH / 2f, room.right, room.centerY() + pillH / 2f)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            setStyle(Paint.Style.STROKE)
+            color = style.ink
+            strokeWidth = maxOf(0.35f, pillH * 0.045f)
+        }
+        canvas.drawRoundRect(pill, pillH / 2f, pillH / 2f, paint)
+        val text = RectF(pill.left + pillH * 0.2f, pill.top + pillH * 0.1f, pill.right - pillH * 0.2f, pill.bottom - pillH * 0.1f)
+        drawTicketText(canvas, code, text, pillH * 0.66f * style.codeScale.coerceIn(0.6f, 1.5f), style.ink, mono)
+    }
+
+    /** Support line plus the phone number under it. */
+    private fun drawTicketSupport(canvas: Canvas, box: RectF, style: CardStyle) {
+        val hasPhone = style.supportPhone.isNotBlank()
+        if (hasPhone && style.supportLine.isNotBlank()) {
+            drawTicketText(
+                canvas, style.supportLine,
+                RectF(box.left, box.top, box.right, box.centerY() + box.height() * 0.02f),
+                box.height() * 0.34f, style.ink, sansRegular
+            )
+            drawTicketText(
+                canvas, style.supportPhone,
+                RectF(box.left, box.centerY() + box.height() * 0.02f, box.right, box.bottom),
+                box.height() * 0.52f, style.ink, ticketNumeric(style)
+            )
+        } else {
+            val line = if (hasPhone) style.supportPhone else style.supportLine
+            drawTicketText(canvas, line, box, box.height() * 0.45f, style.ink, if (hasPhone) ticketNumeric(style) else sansRegular)
+        }
+    }
+
+    /** The shop logo, or a cup with signal arcs when there is no image. */
+    private fun drawTicketLogo(canvas: Canvas, box: RectF, style: CardStyle) {
+        if (box.width() <= 1f || box.height() <= 1f) return
+        val logo = logoBitmap(style)
+        if (logo != null) {
+            val k = minOf(box.width() / logo.width, box.height() / logo.height)
+            val lw = logo.width * k
+            val lh = logo.height * k
+            val l = box.centerX() - lw / 2f
+            val t = box.centerY() - lh / 2f
+            canvas.drawBitmap(logo, null, RectF(l, t, l + lw, t + lh), Paint(Paint.FILTER_BITMAP_FLAG))
+            return
+        }
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = style.ink
+            setStyle(Paint.Style.STROKE)
+            strokeWidth = maxOf(0.4f, box.height() * 0.055f)
+            strokeCap = Paint.Cap.ROUND
+        }
+        val cx = box.centerX()
+        val cupW = minOf(box.width() * 0.6f, box.height() * 0.62f)
+        val cupH = box.height() * 0.44f
+        val cupTop = box.bottom - cupH
+        // signal arcs above the cup
+        for (i in 0..2) {
+            val r = cupW * (0.24f + 0.17f * i)
+            val cy = cupTop - box.height() * 0.04f
+            canvas.drawArc(RectF(cx - r, cy - r, cx + r, cy + r), 205f, 130f, false, paint)
+        }
+        val body = RectF(cx - cupW / 2f, cupTop, cx + cupW / 2f, cupTop + cupH)
+        canvas.drawRoundRect(body, cupH * 0.16f, cupH * 0.16f, paint)
+        canvas.drawArc(
+            RectF(body.right - cupW * 0.03f, cupTop + cupH * 0.16f, body.right + cupW * 0.32f, cupTop + cupH * 0.74f),
+            -75f, 150f, false, paint
+        )
     }
 
     /**

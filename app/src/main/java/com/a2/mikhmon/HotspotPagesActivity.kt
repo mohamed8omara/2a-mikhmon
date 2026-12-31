@@ -376,7 +376,8 @@ class HotspotPagesActivity : AppCompatActivity() {
             return
         }
         val pages = HotspotPages.all(this, theme)
-        Toast.makeText(this, "بيرفع ${pages.size} ملفات على $host", Toast.LENGTH_SHORT).show()
+        val kb = pages.sumOf { it.second.toByteArray(Charsets.UTF_8).size } / 1024
+        Toast.makeText(this, "بيرفع ${pages.size} ملفات (${kb} كيلو) على $host", Toast.LENGTH_SHORT).show()
         worker.execute {
             var error: String? = null
             var dir = "hotspot"
